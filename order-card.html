@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Order Card</title>
+<style>
+  @font-face {
+    font-family: 'SF Pro';
+    src: local('SF Pro Display'), local('.SF NS Display'), local('SF Pro Text'), local('.SF NS Text');
+    font-weight: 590;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :root {
+    --elevation-0: #FAF8F5;
+    --elevation-1: #FFFFFF;
+    --text-primary: #312B36;
+    --text-secondary: #665E5C;
+    --icon-tertiary-bg: rgba(51, 20, 0, 0.05);
+    --border-radius-card: 8px;
+    --page-margins: 16px;
+    --surface-contrast-strong: #312B36;
+    --signal-urgency-bg: #F4CECE;
+    --signal-urgency-text: #A6180C;
+    --signal-neutral-bg: #F0ECE8;
+    --signal-neutral-text: #312B36;
+  }
+
+  body {
+    font-family: 'ABC Diatype', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: #e8e4e0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+
+  .device-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--elevation-0);
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    width: 390px;
+    height: 62px;
+    background: var(--elevation-0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 21px 24px 19px;
+    gap: 154px;
+    flex-shrink: 0;
+  }
+
+  .status-bar__time {
+    flex: 1 0 0;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 1.5px;
+  }
+
+  .status-bar__time span {
+    font-family: 'SF Pro', 'SF Pro Display', -apple-system, system-ui, sans-serif;
+    font-weight: 590;
+    font-size: 17px;
+    line-height: 22px;
+    color: var(--text-primary);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .status-bar__levels {
+    flex: 1 0 0;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding-right: 1px;
+    padding-top: 1px;
+  }
+
+  .status-bar__levels svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .status-bar__levels .cellular { width: 19.2px; height: 12.226px; }
+  .status-bar__levels .wifi { width: 17.142px; height: 12.328px; }
+  .status-bar__levels .battery { width: 27.328px; height: 13px; }
+
+  /* View switcher */
+  .view-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 4px 16px 8px;
+    flex-shrink: 0;
+    background: var(--elevation-0);
+    position: relative;
+  }
+
+  .view-switcher__trigger {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .view-switcher__label {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+  }
+
+  .view-switcher__icon {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .view-switcher__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .view-popover {
+    position: absolute;
+    top: 100%;
+    right: 16px;
+    width: 180px;
+    background: var(--elevation-1);
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.06);
+    z-index: 40;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .view-popover.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .view-popover__option {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 14px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 20.8px;
+    letter-spacing: -0.16px;
+    color: var(--text-primary);
+    text-align: left;
+  }
+
+  .view-popover__option:first-child {
+    border-bottom: 1px solid rgba(49, 43, 54, 0.06);
+  }
+
+  .view-popover__option:active {
+    background: var(--signal-neutral-bg);
+  }
+
+  /* Compact view */
+  .content--compact,
+  .content--detailed {
+    display: none !important;
+  }
+
+  .content--compact.is-visible,
+  .content--detailed.is-visible {
+    display: flex !important;
+  }
+
+  .content--compact.is-visible {
+    padding: 0;
+    gap: 0;
+  }
+
+  .compact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+  }
+
+  .compact-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .compact-row:active {
+    background: rgba(49, 43, 54, 0.03);
+  }
+
+  .compact-row__chevron {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--text-tertiary, #999);
+    margin-left: auto;
+  }
+
+  .compact-photos {
+    width: 111px;
+    height: 111px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3.46px;
+    flex-shrink: 0;
+  }
+
+  .compact-photos--single {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .compact-photos--double {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .compact-photos__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .compact-photos__img--main {
+    grid-row: 1 / 3;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .compact-photos__img--top-right {
+    border-radius: 0 4px 0 0;
+  }
+
+  .compact-photos__img--bottom-right {
+    border-radius: 0 0 4px 0;
+  }
+
+  .compact-photos--single .compact-photos__img {
+    border-radius: 4px;
+  }
+
+  .compact-photos--double .compact-photos__img:first-child {
+    border-radius: 4px 0 0 4px;
+  }
+
+  .compact-photos--double .compact-photos__img:last-child {
+    border-radius: 0 4px 4px 0;
+  }
+
+  .compact-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .compact-info__title {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 20.8px;
+    letter-spacing: -0.16px;
+    color: var(--text-primary);
+  }
+
+  .compact-info__details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 6px;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 16.8px;
+    letter-spacing: -0.14px;
+    color: #736B68;
+  }
+
+  .compact-info__product {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .compact-info__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Content area */
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .content::-webkit-scrollbar { display: none; }
+
+  /* Order header - simple variant (no signals) */
+  .order-header {
+    display: flex;
+    flex-direction: column;
+    padding: 0 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .order-header:active {
+    opacity: 0.6;
+  }
+
+  .order-header__top {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .order-header__info {
+    flex: 1 0 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .order-header__title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Urgency signal variants */
+  .signal--urgency {
+    background: var(--signal-urgency-bg);
+  }
+
+  .signal--urgency .signal__text {
+    color: var(--signal-urgency-text);
+  }
+
+  .order-header--with-signal .order-header__title-block {
+    gap: 4px;
+  }
+
+  .order-header--with-signal .signal {
+    align-self: flex-start;
+  }
+
+  /* Order card */
+  .order-card {
+    margin: 0 16px;
+    background: var(--elevation-1);
+    border-radius: var(--border-radius-card);
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .order-title-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .order-title-arrow {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Order header v2 with buttons row */
+  .order-header-v2 {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 12px 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .order-header-v2:active {
+    opacity: 0.6;
+  }
+
+  .order-header-v2__top {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .order-header-v2__info-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .order-header-v2__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 0 0;
+    color: var(--text-primary);
+    width: 230px;
+  }
+
+  .order-header-v2__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .order-title {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 20.8px;
+    letter-spacing: -0.16px;
+    color: var(--text-primary);
+  }
+
+  .order-subtitle {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+  }
+
+  .order-more-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .order-more-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Signal badges */
+  .signal {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .signal__text {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 18.2px;
+    letter-spacing: -0.12px;
+  }
+
+  .signal--neutral {
+    background: var(--signal-neutral-bg);
+  }
+
+  .signal--neutral .signal__text {
+    color: var(--signal-neutral-text);
+  }
+
+  .signals-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  /* Product line item */
+  .line-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 74px;
+    padding: 0 12px;
+  }
+
+  .line-item--tappable {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .line-item--tappable:active {
+    opacity: 0.7;
+  }
+
+  .line-item__image-wrap {
+    width: 74px;
+    height: 74px;
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    align-self: flex-start;
+  }
+
+  .line-item__image-wrap:active {
+    opacity: 0.7;
+  }
+
+  .line-item__image {
+    width: 74px;
+    height: 74px;
+    border-radius: 6px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .line-item__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--elevation-1);
+    border: 2px solid var(--elevation-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line-item__badge-inner {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--signal-neutral-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line-item__badge-text {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--text-primary);
+  }
+
+  .line-item__details {
+    display: flex;
+    flex-direction: column;
+    width: 233px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    letter-spacing: -0.14px;
+    font-weight: 400;
+  }
+
+  .line-item__product-name {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  .line-item__attr {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+  }
+
+  .line-item__attr-label {
+    font-weight: 400;
+  }
+
+  .line-item__attr-value {
+    font-weight: 700;
+  }
+
+  .line-item__personalization-wrap {
+    margin-top: 2px;
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 16.8px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+  }
+
+  .line-item__personalization-toggle {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .line-item__personalization-toggle:active {
+    opacity: 0.6;
+  }
+
+  .line-item__personalization-text {
+    display: none;
+    margin-top: 2px;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .line-item__personalization-text.is-visible {
+    display: block;
+  }
+
+  .line-items-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Buyernote icon in header */
+  .buyernote-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .buyernote-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Home indicator */
+  .home-indicator {
+    width: 390px;
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 21px;
+    flex-shrink: 0;
+  }
+
+  .home-indicator__bar {
+    width: 134px;
+    height: 5px;
+    border-radius: 100px;
+    background: var(--surface-contrast-strong);
+  }
+
+  /* Screen slider */
+  .screen-slider {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .screen-slider__track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 780px;
+    height: 100%;
+    display: flex;
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .screen-slider.is-detail-open .screen-slider__track {
+    transform: translateX(-390px);
+  }
+
+  .screen-main,
+  .screen-detail {
+    width: 390px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--elevation-0);
+  }
+
+  /* Detail screen */
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    flex-shrink: 0;
+    background: var(--elevation-0);
+  }
+
+  .detail-back {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .detail-back svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .detail-title {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 20.8px;
+    letter-spacing: -0.16px;
+    color: var(--text-primary);
+  }
+
+  .detail-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .detail-body::-webkit-scrollbar { display: none; }
+
+  .detail-hero {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+
+  /* Bottom sheet overlay */
+  .sheet-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .sheet-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Bottom sheet */
+  .sheet {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 390px;
+    background: var(--elevation-1);
+    border-radius: 8px 8px 0 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    box-shadow:
+      0px 12px 20px 0px rgba(21, 10, 4, 0.02),
+      0px 16px 24px 2px rgba(21, 10, 4, 0.02);
+  }
+
+  .sheet.is-open {
+    transform: translateY(0);
+  }
+
+  .sheet__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 16px 8px;
+    position: relative;
+  }
+
+  .sheet__handle {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 20px;
+    background: #736B68;
+  }
+
+  .sheet__close {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .sheet__close svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .sheet__title {
+    flex: 1 0 0;
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 23.4px;
+    letter-spacing: -0.18px;
+    color: var(--text-primary);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  .sheet__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 16px 24px;
+  }
+
+  .note-card {
+    background: var(--elevation-1);
+    border: 1px solid #E0DAD6;
+    border-radius: 4px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .note-card__title {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+  }
+
+  .note-card__body {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 16.8px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+<div class="device-frame">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-bar__time">
+      <span>9:41</span>
+    </div>
+    <div class="status-bar__levels">
+      <svg class="cellular" viewBox="0 0 19.2 12.2264" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M19.2 1.14623C19.2 0.513183 18.7224 0 18.1333 0H17.0667C16.4776 0 16 0.513183 16 1.14623V11.0802C16 11.7132 16.4776 12.2264 17.0667 12.2264H18.1333C18.7224 12.2264 19.2 11.7132 19.2 11.0802V1.14623ZM11.7659 2.44528H12.8326C13.4217 2.44528 13.8992 2.97078 13.8992 3.61902V11.0527C13.8992 11.7009 13.4217 12.2264 12.8326 12.2264H11.7659C11.1768 12.2264 10.6992 11.7009 10.6992 11.0527V3.61902C10.6992 2.97078 11.1768 2.44528 11.7659 2.44528ZM7.43411 5.09433H6.36745C5.77834 5.09433 5.30078 5.62652 5.30078 6.28301V11.0377C5.30078 11.6942 5.77834 12.2264 6.36745 12.2264H7.43411C8.02322 12.2264 8.50078 11.6942 8.50078 11.0377V6.28301C8.50078 5.62652 8.02322 5.09433 7.43411 5.09433ZM2.13333 7.53962H1.06667C0.477563 7.53962 0 8.06421 0 8.71132V11.0547C0 11.7018 0.477563 12.2264 1.06667 12.2264H2.13333C2.72244 12.2264 3.2 11.7018 3.2 11.0547V8.71132C3.2 8.06421 2.72244 7.53962 2.13333 7.53962Z" fill="#312B36"/>
+      </svg>
+      <svg class="wifi" viewBox="0 0 17.1417 12.3283" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M8.5713 2.46628C11.0584 2.46639 13.4504 3.38847 15.2529 5.04195C15.3887 5.1696 15.6056 5.16799 15.7393 5.03834L17.0368 3.77487C17.1045 3.70911 17.1422 3.62004 17.1417 3.52735C17.1411 3.43467 17.1023 3.34603 17.0338 3.28104C12.3028 -1.09368 4.83907 -1.09368 0.108056 3.28104C0.039524 3.34598 0.000639766 3.4346 7.82398e-06 3.52728C-0.000624118 3.61996 0.0370483 3.70906 0.104689 3.77487L1.40255 5.03834C1.53615 5.16819 1.75327 5.1698 1.88893 5.04195C3.69167 3.38836 6.08395 2.46628 8.5713 2.46628ZM8.56795 6.68656C9.92527 6.68647 11.2341 7.19821 12.2403 8.12234C12.3763 8.2535 12.5907 8.25065 12.7234 8.11593L14.0106 6.79663C14.0784 6.72742 14.1161 6.63355 14.1151 6.53599C14.1141 6.43844 14.0746 6.34536 14.0054 6.27757C10.9416 3.38672 6.19688 3.38672 3.13305 6.27757C3.06384 6.34536 3.02435 6.43849 3.02345 6.53607C3.02254 6.63365 3.06028 6.72752 3.12822 6.79663L4.41513 8.11593C4.54778 8.25065 4.76215 8.2535 4.89823 8.12234C5.90368 7.19882 7.21152 6.68713 8.56795 6.68656ZM11.0924 9.48011C11.0943 9.58546 11.0572 9.68703 10.9899 9.76084L8.81327 12.2156C8.74946 12.2877 8.66247 12.3283 8.5717 12.3283C8.48093 12.3283 8.39394 12.2877 8.33013 12.2156L6.1531 9.76084C6.08585 9.68697 6.04886 9.58537 6.05085 9.48002C6.05284 9.37467 6.09365 9.27491 6.16364 9.20429C7.55374 7.8904 9.58966 7.8904 10.9798 9.20429C11.0497 9.27497 11.0904 9.37476 11.0924 9.48011Z" fill="#312B36"/>
+      </svg>
+      <svg class="battery" viewBox="0 0 27.328 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect opacity="0.35" x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="#312B36" stroke="#312B36"/>
+        <path opacity="0.4" d="M26 4.5V8.57547C26.8047 8.2303 27.328 7.42734 27.328 6.53774C27.328 5.64813 26.8047 4.84517 26 4.5" fill="#312B36"/>
+        <rect x="2" y="2" width="21" height="9" rx="2.5" fill="#312B36"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="screen-slider" id="screenSlider">
+  <div class="screen-slider__track">
+  <div class="screen-main">
+
+  <!-- View Switcher -->
+  <div class="view-switcher">
+    <button class="view-switcher__trigger" id="viewTrigger">
+      <span class="view-switcher__label" id="viewLabel">Detailed</span>
+      <span class="view-switcher__icon">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M7.99955 0.666595C8.5082 0.666595 9.00457 0.719528 9.48394 0.818732C9.79093 0.88226 9.97995 1.17371 10.0438 1.48063C10.1556 2.0183 10.4865 2.50767 10.9996 2.80396C11.5124 3.10007 12.1013 3.14187 12.6226 2.9701C12.92 2.87212 13.2664 2.89016 13.4748 3.12387C14.1331 3.86217 14.6445 4.73399 14.9624 5.69427C15.0609 5.99173 14.9028 6.30088 14.6689 6.50934C14.2584 6.87506 13.9996 7.40681 13.9996 7.99993C13.9996 8.59299 14.2585 9.12439 14.669 9.48997C14.9029 9.69833 15.061 10.0074 14.9625 10.3048C14.6446 11.2652 14.1331 12.137 13.4747 12.8754C13.2664 13.1091 12.92 13.1271 12.6226 13.0293C12.1012 12.8578 11.5123 12.8998 10.9996 13.1959C10.4866 13.4921 10.1558 13.9813 10.0439 14.5188C9.98006 14.8256 9.79106 15.1169 9.48422 15.1805C9.00476 15.28 8.50835 15.3333 7.99955 15.3333C7.49081 15.3332 6.99448 15.2803 6.51509 15.1811C6.20814 15.1176 6.01914 14.8262 5.95542 14.5193C5.8438 13.9816 5.5133 13.4922 5.00021 13.1959C4.48733 12.8998 3.89816 12.8576 3.37666 13.0292C3.07918 13.127 2.7327 13.109 2.52431 12.8752C1.86618 12.1369 1.35504 11.2651 1.03721 10.3048C0.938777 10.0074 1.09682 9.69833 1.33069 9.48991C1.74093 9.12432 1.99955 8.59294 1.99955 7.99993C1.99954 7.40687 1.74103 6.87513 1.3308 6.50939C1.09692 6.30088 0.938819 5.99175 1.03729 5.6943C1.35516 4.73415 1.86618 3.8623 2.52424 3.12403C2.73265 2.89023 3.07918 2.87223 3.37666 2.97024C3.89792 3.14197 4.48665 3.1 4.99955 2.80396C5.5129 2.50758 5.84383 2.01806 5.95551 1.48018C6.01926 1.17315 6.20828 0.881566 6.51537 0.818144C6.99468 0.719157 7.49097 0.666612 7.99955 0.666595ZM7.99955 5.33326C6.52693 5.3334 5.33291 6.52727 5.33289 7.99993C5.33289 9.4726 6.52691 10.6665 7.99955 10.6666C9.47231 10.6666 10.6662 9.47269 10.6662 7.99993C10.6662 6.52719 9.4723 5.33326 7.99955 5.33326Z" fill="#312B36"/>
+        </svg>
+      </span>
+    </button>
+    <div class="view-popover" id="viewPopover">
+      <button class="view-popover__option" data-view="detailed">Detailed view</button>
+      <button class="view-popover__option" data-view="compact">Compact view</button>
+    </div>
+  </div>
+
+  <!-- Compact view -->
+  <div class="content content--compact" id="compactView">
+    <div class="compact-list">
+
+      <div class="compact-row">
+        <div class="compact-photos">
+          <img class="compact-photos__img compact-photos__img--main" src="assets/images/product2.png" alt="">
+          <img class="compact-photos__img compact-photos__img--top-right" src="assets/images/product1.png" alt="">
+          <img class="compact-photos__img compact-photos__img--bottom-right" src="assets/images/product3.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship today</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Ceramic flower vase, planter vase...</span>
+            <span class="compact-info__meta">$127.50 · 3 items · Wes Haines</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-photos compact-photos--single">
+          <img class="compact-photos__img" src="assets/images/product5.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship today</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Handmade speckled ceramic bowl set</span>
+            <span class="compact-info__meta">$48.00 · 1 item · Mika Chen</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-photos compact-photos--double">
+          <img class="compact-photos__img" src="assets/images/product11.png" alt="">
+          <img class="compact-photos__img" src="assets/images/product12.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship today</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Minimalist ceramic planter, seagrass...</span>
+            <span class="compact-info__meta">$89.00 · 2 items · Elara Voss</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-photos compact-photos--double">
+          <img class="compact-photos__img" src="assets/images/product6.png" alt="">
+          <img class="compact-photos__img" src="assets/images/product7.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship tomorrow</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Rustic stoneware coffee mug, dinner...</span>
+            <span class="compact-info__meta">$156.00 · 2 items · James Ortega</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-photos compact-photos--single">
+          <img class="compact-photos__img" src="assets/images/product13.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship tomorrow</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Soy wax candle trio, hand-poured gi...</span>
+            <span class="compact-info__meta">$34.50 · 1 item · Priya Sharma</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-photos">
+          <img class="compact-photos__img compact-photos__img--main" src="assets/images/product14.png" alt="">
+          <img class="compact-photos__img compact-photos__img--top-right" src="assets/images/product15.png" alt="">
+          <img class="compact-photos__img compact-photos__img--bottom-right" src="assets/images/product16.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship Mar 19</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Sculptural bud vase, mixing bowls...</span>
+            <span class="compact-info__meta">$215.00 · 3 items · Ava Thompson</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-photos compact-photos--single">
+          <img class="compact-photos__img" src="assets/images/product8.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship Mar 20</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Wood-fired pottery mug, thumb rest</span>
+            <span class="compact-info__meta">$42.00 · 1 item · Leo Nakamura</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="compact-row">
+        <div class="compact-photos compact-photos--double">
+          <img class="compact-photos__img" src="assets/images/product17.png" alt="">
+          <img class="compact-photos__img" src="assets/images/product18.png" alt="">
+        </div>
+        <div class="compact-info">
+          <span class="compact-info__title">Ship Mar 21</span>
+          <div class="compact-info__details">
+            <span class="compact-info__product">Handthrown stoneware pitcher, pinch...</span>
+            <span class="compact-info__meta">$118.00 · 2 items · Ruby Callahan</span>
+          </div>
+        </div>
+        <svg class="compact-row__chevron" viewBox="0 0 16 16" fill="none"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Detailed view (scrollable order cards) -->
+  <div class="content content--detailed is-visible" id="detailedView">
+
+    <!-- ORDER 1: Ship today — 3 items, signals + buyernote -->
+    <div class="order-card">
+      <div class="order-header-v2">
+        <div class="order-header-v2__top">
+          <div class="order-header-v2__info-row">
+            <div class="order-header-v2__info">
+              <div class="order-title-row">
+                <span class="order-title">Ship today</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">Wes Haines | Brooklyn, NY</span>
+            </div>
+            <div class="order-header-v2__actions">
+              <button class="buyernote-icon" data-notes="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V4C19 2.89543 18.1046 2 17 2ZM15 18H9C8.44772 18 8 17.5523 8 17C8 16.4477 8.44772 16 9 16H15C15.5523 16 16 16.4477 16 17C16 17.5523 15.5523 18 15 18ZM15 14H9C8.44772 14 8 13.5523 8 13C8 12.4477 8.44772 12 9 12H15C15.5523 12 16 12.4477 16 13C16 13.5523 15.5523 14 15 14ZM15 10H9C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8H15C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z" fill="#312B36"/></svg>
+              </button>
+              <button class="order-more-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal signal--neutral"><span class="signal__text">Special notes</span></div>
+          <div class="signal signal--neutral"><span class="signal__text">Marked as gift</span></div>
+          <div class="signal signal--neutral"><span class="signal__text">Gift wrap</span></div>
+          <div class="signal signal--neutral"><span class="signal__text">Upgraded shipping</span></div>
+        </div>
+      </div>
+      <div class="line-items-group">
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product2.png" alt="Ceramic flower vase">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Sesafom</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+          </div>
+        </div></div>
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product1.png" alt="Ceramic flower vase">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Sesafom</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Matte</span></span>
+          </div>
+        </div></div>
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product3.png" alt="Ceramic flower vase">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Teal</span></span>
+            <div class="line-item__personalization-wrap">
+              <button class="line-item__personalization-toggle">See personalization</button>
+              <span class="line-item__personalization-text">Personalization: Please engrave "To Sarah, with love" on the bottom of the vase in script font</span>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ORDER 2: Ship today — 1 item, no signals -->
+    <div class="order-card">
+      <div class="order-header">
+        <div class="order-header__top" style="padding-bottom: 8px;">
+          <div class="order-header__info">
+            <div class="order-header__title-block">
+              <div class="order-title-row">
+                <span class="order-title">Ship today</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">Mika Chen | Portland, OR</span>
+            </div>
+          </div>
+          <button class="order-more-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+          </button>
+        </div>
+      </div>
+      <div><div class="line-item">
+        <div class="line-item__image-wrap">
+          <img class="line-item__image" src="assets/images/product5.png" alt="Handmade ceramic bowl">
+          <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">2</span></div></div>
+        </div>
+        <div class="line-item__details">
+          <span class="line-item__product-name">Handmade speckled ceramic bowl set</span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Oatmeal</span></span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Satin</span></span>
+          <div class="line-item__personalization-wrap">
+            <button class="line-item__personalization-toggle">See personalization</button>
+            <span class="line-item__personalization-text">Personalization: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute.</span>
+          </div>
+        </div>
+      </div></div>
+      <div><div class="line-item">
+        <div class="line-item__image-wrap">
+          <img class="line-item__image" src="assets/images/product3.png" alt="Terracotta planter">
+          <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+        </div>
+        <div class="line-item__details">
+          <span class="line-item__product-name">Terracotta herb planter with saucer</span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Natural Clay</span></span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Unglazed</span></span>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ORDER 3: Ship today — 2 items, special notes signal -->
+    <div class="order-card">
+      <div class="order-header-v2">
+        <div class="order-header-v2__top">
+          <div class="order-header-v2__info-row">
+            <div class="order-header-v2__info">
+              <div class="order-title-row">
+                <span class="order-title">Ship today</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">Elara Voss | Denver, CO</span>
+            </div>
+            <div class="order-header-v2__actions">
+              <button class="buyernote-icon" data-notes="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V4C19 2.89543 18.1046 2 17 2ZM15 18H9C8.44772 18 8 17.5523 8 17C8 16.4477 8.44772 16 9 16H15C15.5523 16 16 16.4477 16 17C16 17.5523 15.5523 18 15 18ZM15 14H9C8.44772 14 8 13.5523 8 13C8 12.4477 8.44772 12 9 12H15C15.5523 12 16 12.4477 16 13C16 13.5523 15.5523 14 15 14ZM15 10H9C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8H15C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z" fill="#312B36"/></svg>
+              </button>
+              <button class="order-more-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal signal--neutral"><span class="signal__text">Special notes</span></div>
+        </div>
+      </div>
+      <div class="line-items-group">
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product11.png" alt="Ceramic planter">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Minimalist ceramic planter with saucer</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Sage</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Matte</span></span>
+          </div>
+        </div></div>
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product12.png" alt="Woven basket">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Hand-woven seagrass storage basket</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Natural</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Raw</span></span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ORDER 4: Ship tomorrow — 2 items, gift wrap -->
+    <div class="order-card">
+      <div class="order-header-v2">
+        <div class="order-header-v2__top">
+          <div class="order-header-v2__info-row">
+            <div class="order-header-v2__info">
+              <div class="order-title-row">
+                <span class="order-title">Ship tomorrow</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">James Ortega | Nashville, TN</span>
+            </div>
+            <div class="order-header-v2__actions">
+              <button class="order-more-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal signal--neutral"><span class="signal__text">Gift wrap</span></div>
+        </div>
+      </div>
+      <div class="line-items-group">
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product6.png" alt="Stoneware mug">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Rustic stoneware coffee mug, 12oz</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Charcoal</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Matte</span></span>
+            <div class="line-item__personalization-wrap">
+              <button class="line-item__personalization-toggle">See personalization</button>
+              <span class="line-item__personalization-text">Personalization: Initials "J.O." on handle</span>
+            </div>
+          </div>
+        </div></div>
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product7.png" alt="Ceramic plate">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">3</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Artisan dinner plate with reactive glaze</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Ocean Blue</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ORDER 5: Ship tomorrow — 1 item, marked as gift + upgraded shipping -->
+    <div class="order-card">
+      <div class="order-header-v2">
+        <div class="order-header-v2__top">
+          <div class="order-header-v2__info-row">
+            <div class="order-header-v2__info">
+              <div class="order-title-row">
+                <span class="order-title">Ship tomorrow</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">Priya Sharma | Seattle, WA</span>
+            </div>
+            <div class="order-header-v2__actions">
+              <button class="order-more-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal signal--neutral"><span class="signal__text">Marked as gift</span></div>
+          <div class="signal signal--neutral"><span class="signal__text">Upgraded shipping</span></div>
+        </div>
+      </div>
+      <div><div class="line-item">
+        <div class="line-item__image-wrap">
+          <img class="line-item__image" src="assets/images/product13.png" alt="Candle set">
+          <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+        </div>
+        <div class="line-item__details">
+          <span class="line-item__product-name">Soy wax candle trio, hand-poured gift set</span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Amber</span></span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Natural</span></span>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ORDER 6: Ship Mar 19 — 3 items, no signals -->
+    <div class="order-card">
+      <div class="order-header">
+        <div class="order-header__top" style="padding-bottom: 8px;">
+          <div class="order-header__info">
+            <div class="order-header__title-block">
+              <div class="order-title-row">
+                <span class="order-title">Ship Mar 19</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">Ava Thompson | Chicago, IL</span>
+            </div>
+          </div>
+          <button class="order-more-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="line-items-group">
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product14.png" alt="Ceramic vase">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Sculptural bud vase, organic form</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Ivory</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Satin</span></span>
+            <div class="line-item__personalization-wrap">
+              <button class="line-item__personalization-toggle">See personalization</button>
+              <span class="line-item__personalization-text">Personalization: Engrave "Home Sweet Home" on the base</span>
+            </div>
+          </div>
+        </div></div>
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product15.png" alt="Ceramic bowl">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">2</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Nesting ceramic mixing bowls, set of 3</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Terracotta</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+          </div>
+        </div></div>
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product16.png" alt="Handmade plate">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Pressed botanical trinket dish</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Cream</span></span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ORDER 7: Ship Mar 20 — 1 item, marked as gift -->
+    <div class="order-card">
+      <div class="order-header-v2">
+        <div class="order-header-v2__top">
+          <div class="order-header-v2__info-row">
+            <div class="order-header-v2__info">
+              <div class="order-title-row">
+                <span class="order-title">Ship Mar 20</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">Leo Nakamura | San Francisco, CA</span>
+            </div>
+            <div class="order-header-v2__actions">
+              <button class="order-more-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal signal--neutral"><span class="signal__text">Marked as gift</span></div>
+        </div>
+      </div>
+      <div><div class="line-item">
+        <div class="line-item__image-wrap">
+          <img class="line-item__image" src="assets/images/product8.png" alt="Pottery mug">
+          <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+        </div>
+        <div class="line-item__details">
+          <span class="line-item__product-name">Wood-fired pottery mug, thumb rest</span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Ash</span></span>
+          <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Natural</span></span>
+          <div class="line-item__personalization-wrap">
+            <button class="line-item__personalization-toggle">See personalization</button>
+            <span class="line-item__personalization-text">Personalization: Est. 2024 — please stamp on the bottom in a sans-serif typeface, centered, about 1cm tall. If possible use a darker clay color for contrast against the ash glaze.</span>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ORDER 8: Ship Mar 21 — 2 items, special notes -->
+    <div class="order-card">
+      <div class="order-header-v2">
+        <div class="order-header-v2__top">
+          <div class="order-header-v2__info-row">
+            <div class="order-header-v2__info">
+              <div class="order-title-row">
+                <span class="order-title">Ship Mar 21</span>
+                <img class="order-title-arrow" src="assets/icons/RightArrow.svg" alt="">
+              </div>
+              <span class="order-subtitle">Ruby Callahan | Savannah, GA</span>
+            </div>
+            <div class="order-header-v2__actions">
+              <button class="buyernote-icon" data-notes="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V4C19 2.89543 18.1046 2 17 2ZM15 18H9C8.44772 18 8 17.5523 8 17C8 16.4477 8.44772 16 9 16H15C15.5523 16 16 16.4477 16 17C16 17.5523 15.5523 18 15 18ZM15 14H9C8.44772 14 8 13.5523 8 13C8 12.4477 8.44772 12 9 12H15C15.5523 12 16 12.4477 16 13C16 13.5523 15.5523 14 15 14ZM15 10H9C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8H15C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z" fill="#312B36"/></svg>
+              </button>
+              <button class="order-more-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal signal--neutral"><span class="signal__text">Special notes</span></div>
+          <div class="signal signal--neutral"><span class="signal__text">Gift wrap</span></div>
+        </div>
+      </div>
+      <div class="line-items-group">
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product17.png" alt="Ceramic pitcher">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">1</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Handthrown stoneware pitcher, 1.5L</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Moss</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+          </div>
+        </div></div>
+        <div><div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product18.png" alt="Small bowl">
+            <div class="line-item__badge"><div class="line-item__badge-inner"><span class="line-item__badge-text">4</span></div></div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Pinch pot condiment bowls, set of 4</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Speckled White</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Matte</span></span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Home Indicator -->
+  <div class="home-indicator">
+    <div class="home-indicator__bar"></div>
+  </div>
+
+  </div><!-- /screen-main -->
+
+  <div class="screen-detail" id="screenDetail">
+    <div class="detail-header">
+      <button class="detail-back" id="detailBack">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12.5 15L7.5 10L12.5 5" stroke="#312B36" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span class="detail-title" id="detailTitle">Order</span>
+    </div>
+    <div class="detail-body">
+      <img class="detail-hero" id="detailHero" src="assets/images/product2.png" alt="">
+    </div>
+    <div class="home-indicator">
+      <div class="home-indicator__bar"></div>
+    </div>
+  </div><!-- /screen-detail -->
+
+  </div><!-- /screen-slider__track -->
+  </div><!-- /screen-slider -->
+
+  <!-- Bottom sheet overlay -->
+  <div class="sheet-overlay" id="sheetOverlay"></div>
+
+  <!-- Notes bottom sheet -->
+  <div class="sheet" id="notesSheet">
+    <div class="sheet__header">
+      <div class="sheet__handle"></div>
+      <button class="sheet__close" id="sheetClose">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 1 0 5.7 7.11L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89a1 1 0 0 0 0-1.4z" fill="#312B36"/>
+        </svg>
+      </button>
+      <span class="sheet__title">Notes</span>
+    </div>
+    <div class="sheet__body">
+      <div class="note-card">
+        <span class="note-card__title">Private note</span>
+        <span class="note-card__body">Buyer requested different secondary color in message. Wants jade instead of teal</span>
+      </div>
+      <div class="note-card">
+        <span class="note-card__title">Gift message</span>
+        <span class="note-card__body">This is the gift message the buyer wants to send with the gift" I assume these are pretty short.</span>
+      </div>
+      <div class="note-card">
+        <span class="note-card__title">Buyer note</span>
+        <span class="note-card__body">This is the note the buyer wrote when checking out in the cart screen. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostr</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const overlay = document.getElementById('sheetOverlay');
+  const sheet = document.getElementById('notesSheet');
+  const closeBtn = document.getElementById('sheetClose');
+
+  function openSheet() {
+    overlay.classList.add('is-open');
+    sheet.classList.add('is-open');
+  }
+
+  function closeSheet() {
+    overlay.classList.remove('is-open');
+    sheet.classList.remove('is-open');
+  }
+
+  var viewTrigger = document.getElementById('viewTrigger');
+  var viewLabel = document.getElementById('viewLabel');
+  var viewPopover = document.getElementById('viewPopover');
+  var detailedView = document.getElementById('detailedView');
+  var compactView = document.getElementById('compactView');
+
+  viewTrigger.addEventListener('click', function(e) {
+    e.stopPropagation();
+    viewPopover.classList.toggle('is-open');
+  });
+
+  document.addEventListener('click', function() {
+    viewPopover.classList.remove('is-open');
+  });
+
+  viewPopover.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  document.querySelectorAll('.view-popover__option').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var view = btn.getAttribute('data-view');
+      if (view === 'detailed') {
+        viewLabel.textContent = 'Detailed';
+        detailedView.classList.add('is-visible');
+        compactView.classList.remove('is-visible');
+      } else {
+        viewLabel.textContent = 'Compact';
+        compactView.classList.add('is-visible');
+        detailedView.classList.remove('is-visible');
+      }
+      viewPopover.classList.remove('is-open');
+    });
+  });
+
+  function openOrderFromElement(el) {
+    var card = el.closest('.order-card');
+    if (!card) return;
+    var img = card.querySelector('.line-item__image');
+    var title = card.querySelector('.order-title');
+    if (img) detailHero.src = img.src;
+    if (title) detailTitle.textContent = title.textContent;
+    screenSlider.classList.add('is-detail-open');
+  }
+
+  document.querySelectorAll('.line-item__image-wrap').forEach(function(wrap) {
+    wrap.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openOrderFromElement(wrap);
+    });
+  });
+
+  document.querySelectorAll('.line-item').forEach(function(item) {
+    var hasPersonalization = item.querySelector('.line-item__personalization-wrap');
+    if (!hasPersonalization) {
+      item.classList.add('line-item--tappable');
+      item.addEventListener('click', function(e) {
+        e.stopPropagation();
+        openOrderFromElement(item);
+      });
+    }
+  });
+
+  document.querySelectorAll('.line-item__personalization-wrap').forEach(function(wrap) {
+    var toggle = wrap.querySelector('.line-item__personalization-toggle');
+    var text = wrap.querySelector('.line-item__personalization-text');
+
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (text.classList.contains('is-visible')) {
+        text.classList.remove('is-visible');
+        toggle.textContent = 'See personalization';
+      } else {
+        text.classList.add('is-visible');
+        toggle.textContent = 'Hide personalization';
+      }
+    });
+
+    wrap.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+  });
+
+  document.querySelectorAll('.buyernote-icon[data-notes]').forEach(function(btn) {
+    btn.addEventListener('click', openSheet);
+  });
+  closeBtn.addEventListener('click', closeSheet);
+  overlay.addEventListener('click', closeSheet);
+
+  var screenSlider = document.getElementById('screenSlider');
+  var detailBack = document.getElementById('detailBack');
+  var detailTitle = document.getElementById('detailTitle');
+  var detailHero = document.getElementById('detailHero');
+
+  document.querySelectorAll('.order-header-v2, .order-header').forEach(function(header) {
+    header.addEventListener('click', function(e) {
+      var card = header.closest('.order-card');
+      var img = card.querySelector('.line-item__image');
+      var title = card.querySelector('.order-title');
+      if (img) detailHero.src = img.src;
+      if (title) detailTitle.textContent = title.textContent;
+      screenSlider.classList.add('is-detail-open');
+    });
+  });
+
+  document.querySelectorAll('.order-more-btn, .buyernote-icon').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+  });
+
+  document.querySelectorAll('.compact-row').forEach(function(row) {
+    row.addEventListener('click', function(e) {
+      var img = row.querySelector('.compact-photos__img');
+      var title = row.querySelector('.compact-info__title');
+      if (img) detailHero.src = img.src;
+      if (title) detailTitle.textContent = title.textContent;
+      screenSlider.classList.add('is-detail-open');
+    });
+  });
+
+  detailBack.addEventListener('click', function() {
+    screenSlider.classList.remove('is-detail-open');
+  });
+</script>
+
+</body>
+</html>

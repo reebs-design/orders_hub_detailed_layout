@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Order Card — Alternate Layouts</title>
+<style>
+  @font-face {
+    font-family: 'SF Pro';
+    src: local('SF Pro Display'), local('.SF NS Display'), local('SF Pro Text'), local('.SF NS Text');
+    font-weight: 590;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :root {
+    --elevation-0: #FAF8F5;
+    --elevation-1: #FFFFFF;
+    --text-primary: #312B36;
+    --text-secondary: #665E5C;
+    --icon-tertiary-bg: rgba(51, 20, 0, 0.05);
+    --border-radius-card: 8px;
+    --page-margins: 16px;
+    --surface-contrast-strong: #312B36;
+    --signal-neutral-bg: #F0ECE8;
+    --signal-neutral-text: #312B36;
+    --font-body: 'ABC Diatype', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: #e8e4e0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .frame-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .frame-label {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-primary);
+    letter-spacing: -0.14px;
+    background: var(--elevation-1);
+    padding: 6px 16px;
+    border-radius: 100px;
+  }
+
+  .device-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--elevation-0);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    width: 390px;
+    height: 62px;
+    background: var(--elevation-0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 21px 24px 19px;
+    gap: 154px;
+    flex-shrink: 0;
+  }
+
+  .status-bar__time {
+    flex: 1 0 0;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 1.5px;
+  }
+
+  .status-bar__time span {
+    font-family: 'SF Pro', 'SF Pro Display', -apple-system, system-ui, sans-serif;
+    font-weight: 590;
+    font-size: 17px;
+    line-height: 22px;
+    color: var(--text-primary);
+  }
+
+  .status-bar__levels {
+    flex: 1 0 0;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding-right: 1px;
+    padding-top: 1px;
+  }
+
+  .status-bar__levels svg { display: block; flex-shrink: 0; }
+  .status-bar__levels .cellular { width: 19.2px; height: 12.226px; }
+  .status-bar__levels .wifi { width: 17.142px; height: 12.328px; }
+  .status-bar__levels .battery { width: 27.328px; height: 13px; }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-top: 16px;
+  }
+
+  .home-indicator {
+    width: 390px;
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 21px;
+    flex-shrink: 0;
+  }
+
+  .home-indicator__bar {
+    width: 134px;
+    height: 5px;
+    border-radius: 100px;
+    background: var(--surface-contrast-strong);
+  }
+
+  /* Shared card shell */
+  .card {
+    margin: 0 16px;
+    background: var(--elevation-1);
+    border-radius: var(--border-radius-card);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Shared header */
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .card-header__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 0 0;
+    color: var(--text-primary);
+  }
+
+  .card-title {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 20.8px;
+    letter-spacing: -0.16px;
+    color: var(--text-primary);
+  }
+
+  .card-subtitle {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-btn svg { width: 20px; height: 20px; }
+  .icon-btn--lg svg { width: 24px; height: 24px; }
+
+  /* Signal badges */
+  .signals-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  .signal {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--signal-neutral-bg);
+    white-space: nowrap;
+  }
+
+  .signal__text {
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 18.2px;
+    letter-spacing: -0.12px;
+    color: var(--signal-neutral-text);
+  }
+
+  /* Shared text styles */
+  .product-name {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .attr {
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+  }
+
+  .attr-label { font-weight: 400; }
+  .attr-value { font-weight: 700; }
+
+  .qty-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--elevation-1);
+    border: 2px solid var(--elevation-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qty-badge-inner {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--signal-neutral-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qty-badge-text {
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--text-primary);
+  }
+
+  /* =========================================
+     LAYOUT A — Horizontal photo strip
+     ========================================= */
+  .layout-a .card-body {
+    margin-top: 12px;
+  }
+
+  .layout-a .photo-strip {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .layout-a .photo-strip__item {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .layout-a .photo-strip__img {
+    width: 106px;
+    height: 106px;
+    border-radius: 6px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .layout-a .item-details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .layout-a .item-detail-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .layout-a .item-number {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--signal-neutral-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .layout-a .item-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .layout-a .variation-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .layout-a .var-tag {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: -0.12px;
+    color: var(--text-secondary);
+    background: var(--signal-neutral-bg);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .layout-a .var-tag strong {
+    font-weight: 700;
+  }
+
+  /* =========================================
+     LAYOUT B — Compact table rows
+     ========================================= */
+  .layout-b .card-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .layout-b .table-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--signal-neutral-bg);
+  }
+
+  .layout-b .table-row:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .layout-b .table-thumb-wrap {
+    width: 48px;
+    height: 48px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .layout-b .table-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .layout-b .table-thumb-wrap .qty-badge {
+    top: -3px;
+    right: -3px;
+    width: 18px;
+    height: 18px;
+    border-width: 1.5px;
+  }
+
+  .layout-b .table-thumb-wrap .qty-badge-inner {
+    width: 16px;
+    height: 16px;
+  }
+
+  .layout-b .table-thumb-wrap .qty-badge-text {
+    font-size: 9px;
+    line-height: 12px;
+  }
+
+  .layout-b .table-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .layout-b .table-product-name {
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 17px;
+    letter-spacing: -0.13px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .layout-b .table-variations {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: -0.12px;
+    color: var(--text-secondary);
+  }
+
+  .layout-b .table-variations strong {
+    font-weight: 700;
+  }
+
+  .layout-b .item-count {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--signal-neutral-bg);
+  }
+
+  /* =========================================
+     LAYOUT C — Stacked mini-cards
+     ========================================= */
+  .layout-c .card-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .layout-c .mini-card {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    background: var(--elevation-0);
+    border-radius: 8px;
+    align-items: flex-start;
+  }
+
+  .layout-c .mini-card__img-wrap {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .layout-c .mini-card__img {
+    width: 60px;
+    height: 60px;
+    border-radius: 6px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .layout-c .mini-card__img-wrap .qty-badge {
+    top: -3px;
+    right: -3px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .layout-c .mini-card__img-wrap .qty-badge-inner {
+    width: 18px;
+    height: 18px;
+  }
+
+  .layout-c .mini-card__img-wrap .qty-badge-text {
+    font-size: 10px;
+  }
+
+  .layout-c .mini-card__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 2px;
+  }
+
+  .layout-c .mini-card__name {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .layout-c .pill-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .layout-c .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: var(--elevation-1);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: -0.12px;
+    color: var(--text-secondary);
+    border: 1px solid rgba(49, 43, 54, 0.1);
+  }
+
+  .layout-c .pill strong {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     LAYOUT A — Horizontal Photo Strip
+     ============================================ -->
+<div class="frame-wrapper">
+  <span class="frame-label">A — Photo Strip</span>
+  <div class="device-frame">
+    <div class="status-bar">
+      <div class="status-bar__time"><span>9:41</span></div>
+      <div class="status-bar__levels">
+        <svg class="cellular" viewBox="0 0 19.2 12.2264" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.2 1.14623C19.2 0.513183 18.7224 0 18.1333 0H17.0667C16.4776 0 16 0.513183 16 1.14623V11.0802C16 11.7132 16.4776 12.2264 17.0667 12.2264H18.1333C18.7224 12.2264 19.2 11.7132 19.2 11.0802V1.14623ZM11.7659 2.44528H12.8326C13.4217 2.44528 13.8992 2.97078 13.8992 3.61902V11.0527C13.8992 11.7009 13.4217 12.2264 12.8326 12.2264H11.7659C11.1768 12.2264 10.6992 11.7009 10.6992 11.0527V3.61902C10.6992 2.97078 11.1768 2.44528 11.7659 2.44528ZM7.43411 5.09433H6.36745C5.77834 5.09433 5.30078 5.62652 5.30078 6.28301V11.0377C5.30078 11.6942 5.77834 12.2264 6.36745 12.2264H7.43411C8.02322 12.2264 8.50078 11.6942 8.50078 11.0377V6.28301C8.50078 5.62652 8.02322 5.09433 7.43411 5.09433ZM2.13333 7.53962H1.06667C0.477563 7.53962 0 8.06421 0 8.71132V11.0547C0 11.7018 0.477563 12.2264 1.06667 12.2264H2.13333C2.72244 12.2264 3.2 11.7018 3.2 11.0547V8.71132C3.2 8.06421 2.72244 7.53962 2.13333 7.53962Z" fill="#312B36"/></svg>
+        <svg class="wifi" viewBox="0 0 17.1417 12.3283" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.5713 2.46628C11.0584 2.46639 13.4504 3.38847 15.2529 5.04195C15.3887 5.1696 15.6056 5.16799 15.7393 5.03834L17.0368 3.77487C17.1045 3.70911 17.1422 3.62004 17.1417 3.52735C17.1411 3.43467 17.1023 3.34603 17.0338 3.28104C12.3028 -1.09368 4.83907 -1.09368 0.108056 3.28104C0.039524 3.34598 0.000639766 3.4346 7.82398e-06 3.52728C-0.000624118 3.61996 0.0370483 3.70906 0.104689 3.77487L1.40255 5.03834C1.53615 5.16819 1.75327 5.1698 1.88893 5.04195C3.69167 3.38836 6.08395 2.46628 8.5713 2.46628ZM8.56795 6.68656C9.92527 6.68647 11.2341 7.19821 12.2403 8.12234C12.3763 8.2535 12.5907 8.25065 12.7234 8.11593L14.0106 6.79663C14.0784 6.72742 14.1161 6.63355 14.1151 6.53599C14.1141 6.43844 14.0746 6.34536 14.0054 6.27757C10.9416 3.38672 6.19688 3.38672 3.13305 6.27757C3.06384 6.34536 3.02435 6.43849 3.02345 6.53607C3.02254 6.63365 3.06028 6.72752 3.12822 6.79663L4.41513 8.11593C4.54778 8.25065 4.76215 8.2535 4.89823 8.12234C5.90368 7.19882 7.21152 6.68713 8.56795 6.68656ZM11.0924 9.48011C11.0943 9.58546 11.0572 9.68703 10.9899 9.76084L8.81327 12.2156C8.74946 12.2877 8.66247 12.3283 8.5717 12.3283C8.48093 12.3283 8.39394 12.2877 8.33013 12.2156L6.1531 9.76084C6.08585 9.68697 6.04886 9.58537 6.05085 9.48002C6.05284 9.37467 6.09365 9.27491 6.16364 9.20429C7.55374 7.8904 9.58966 7.8904 10.9798 9.20429C11.0497 9.27497 11.0904 9.37476 11.0924 9.48011Z" fill="#312B36"/></svg>
+        <svg class="battery" viewBox="0 0 27.328 13" fill="none"><rect opacity="0.35" x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="#312B36" stroke="#312B36"/><path opacity="0.4" d="M26 4.5V8.57547C26.8047 8.2303 27.328 7.42734 27.328 6.53774C27.328 5.64813 26.8047 4.84517 26 4.5" fill="#312B36"/><rect x="2" y="2" width="21" height="9" rx="2.5" fill="#312B36"/></svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card layout-a">
+        <div class="card-header">
+          <div class="card-header__info">
+            <span class="card-title">Ship today</span>
+            <span class="card-subtitle">Wes Haines | Brooklyn, NY</span>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn icon-btn--lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V4C19 2.89543 18.1046 2 17 2ZM15 18H9C8.44772 18 8 17.5523 8 17C8 16.4477 8.44772 16 9 16H15C15.5523 16 16 16.4477 16 17C16 17.5523 15.5523 18 15 18ZM15 14H9C8.44772 14 8 13.5523 8 13C8 12.4477 8.44772 12 9 12H15C15.5523 12 16 12.4477 16 13C16 13.5523 15.5523 14 15 14ZM15 10H9C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8H15C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z" fill="#312B36"/></svg>
+            </button>
+            <button class="icon-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal"><span class="signal__text">Special notes</span></div>
+          <div class="signal"><span class="signal__text">Marked as gift</span></div>
+        </div>
+
+        <div class="card-body">
+          <div class="photo-strip">
+            <div class="photo-strip__item">
+              <img class="photo-strip__img" src="assets/images/product2.png" alt="Product 1">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="photo-strip__item">
+              <img class="photo-strip__img" src="assets/images/product1.png" alt="Product 2">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="photo-strip__item">
+              <img class="photo-strip__img" src="assets/images/product3.png" alt="Product 3">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+          </div>
+
+          <div class="item-details-list">
+            <div class="item-detail-row">
+              <div class="item-number">1</div>
+              <div class="item-text">
+                <span class="product-name">Ceramic flower vase with a crackle fi...</span>
+                <div class="variation-tags">
+                  <span class="var-tag">Color: <strong>Sesafom</strong></span>
+                  <span class="var-tag">Finish: <strong>Gloss</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="item-detail-row">
+              <div class="item-number">2</div>
+              <div class="item-text">
+                <span class="product-name">Ceramic flower vase with a crackle fi...</span>
+                <div class="variation-tags">
+                  <span class="var-tag">Color: <strong>Sesafom</strong></span>
+                  <span class="var-tag">Finish: <strong>Gloss</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="item-detail-row">
+              <div class="item-number">3</div>
+              <div class="item-text">
+                <span class="product-name">Ceramic flower vase with a crackle fi...</span>
+                <div class="variation-tags">
+                  <span class="var-tag">Color: <strong>Sesafom</strong></span>
+                  <span class="var-tag">Finish: <strong>Gloss</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-indicator"><div class="home-indicator__bar"></div></div>
+  </div>
+</div>
+
+<!-- ============================================
+     LAYOUT B — Compact Table Rows
+     ============================================ -->
+<div class="frame-wrapper">
+  <span class="frame-label">B — Compact Table</span>
+  <div class="device-frame">
+    <div class="status-bar">
+      <div class="status-bar__time"><span>9:41</span></div>
+      <div class="status-bar__levels">
+        <svg class="cellular" viewBox="0 0 19.2 12.2264" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.2 1.14623C19.2 0.513183 18.7224 0 18.1333 0H17.0667C16.4776 0 16 0.513183 16 1.14623V11.0802C16 11.7132 16.4776 12.2264 17.0667 12.2264H18.1333C18.7224 12.2264 19.2 11.7132 19.2 11.0802V1.14623ZM11.7659 2.44528H12.8326C13.4217 2.44528 13.8992 2.97078 13.8992 3.61902V11.0527C13.8992 11.7009 13.4217 12.2264 12.8326 12.2264H11.7659C11.1768 12.2264 10.6992 11.7009 10.6992 11.0527V3.61902C10.6992 2.97078 11.1768 2.44528 11.7659 2.44528ZM7.43411 5.09433H6.36745C5.77834 5.09433 5.30078 5.62652 5.30078 6.28301V11.0377C5.30078 11.6942 5.77834 12.2264 6.36745 12.2264H7.43411C8.02322 12.2264 8.50078 11.6942 8.50078 11.0377V6.28301C8.50078 5.62652 8.02322 5.09433 7.43411 5.09433ZM2.13333 7.53962H1.06667C0.477563 7.53962 0 8.06421 0 8.71132V11.0547C0 11.7018 0.477563 12.2264 1.06667 12.2264H2.13333C2.72244 12.2264 3.2 11.7018 3.2 11.0547V8.71132C3.2 8.06421 2.72244 7.53962 2.13333 7.53962Z" fill="#312B36"/></svg>
+        <svg class="wifi" viewBox="0 0 17.1417 12.3283" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.5713 2.46628C11.0584 2.46639 13.4504 3.38847 15.2529 5.04195C15.3887 5.1696 15.6056 5.16799 15.7393 5.03834L17.0368 3.77487C17.1045 3.70911 17.1422 3.62004 17.1417 3.52735C17.1411 3.43467 17.1023 3.34603 17.0338 3.28104C12.3028 -1.09368 4.83907 -1.09368 0.108056 3.28104C0.039524 3.34598 0.000639766 3.4346 7.82398e-06 3.52728C-0.000624118 3.61996 0.0370483 3.70906 0.104689 3.77487L1.40255 5.03834C1.53615 5.16819 1.75327 5.1698 1.88893 5.04195C3.69167 3.38836 6.08395 2.46628 8.5713 2.46628ZM8.56795 6.68656C9.92527 6.68647 11.2341 7.19821 12.2403 8.12234C12.3763 8.2535 12.5907 8.25065 12.7234 8.11593L14.0106 6.79663C14.0784 6.72742 14.1161 6.63355 14.1151 6.53599C14.1141 6.43844 14.0746 6.34536 14.0054 6.27757C10.9416 3.38672 6.19688 3.38672 3.13305 6.27757C3.06384 6.34536 3.02435 6.43849 3.02345 6.53607C3.02254 6.63365 3.06028 6.72752 3.12822 6.79663L4.41513 8.11593C4.54778 8.25065 4.76215 8.2535 4.89823 8.12234C5.90368 7.19882 7.21152 6.68713 8.56795 6.68656ZM11.0924 9.48011C11.0943 9.58546 11.0572 9.68703 10.9899 9.76084L8.81327 12.2156C8.74946 12.2877 8.66247 12.3283 8.5717 12.3283C8.48093 12.3283 8.39394 12.2877 8.33013 12.2156L6.1531 9.76084C6.08585 9.68697 6.04886 9.58537 6.05085 9.48002C6.05284 9.37467 6.09365 9.27491 6.16364 9.20429C7.55374 7.8904 9.58966 7.8904 10.9798 9.20429C11.0497 9.27497 11.0904 9.37476 11.0924 9.48011Z" fill="#312B36"/></svg>
+        <svg class="battery" viewBox="0 0 27.328 13" fill="none"><rect opacity="0.35" x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="#312B36" stroke="#312B36"/><path opacity="0.4" d="M26 4.5V8.57547C26.8047 8.2303 27.328 7.42734 27.328 6.53774C27.328 5.64813 26.8047 4.84517 26 4.5" fill="#312B36"/><rect x="2" y="2" width="21" height="9" rx="2.5" fill="#312B36"/></svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card layout-b">
+        <div class="card-header">
+          <div class="card-header__info">
+            <span class="card-title">Ship today</span>
+            <span class="card-subtitle">Wes Haines | Brooklyn, NY</span>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn icon-btn--lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V4C19 2.89543 18.1046 2 17 2ZM15 18H9C8.44772 18 8 17.5523 8 17C8 16.4477 8.44772 16 9 16H15C15.5523 16 16 16.4477 16 17C16 17.5523 15.5523 18 15 18ZM15 14H9C8.44772 14 8 13.5523 8 13C8 12.4477 8.44772 12 9 12H15C15.5523 12 16 12.4477 16 13C16 13.5523 15.5523 14 15 14ZM15 10H9C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8H15C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z" fill="#312B36"/></svg>
+            </button>
+            <button class="icon-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal"><span class="signal__text">Special notes</span></div>
+          <div class="signal"><span class="signal__text">Marked as gift</span></div>
+        </div>
+
+        <div class="card-body">
+          <div class="table-row">
+            <div class="table-thumb-wrap">
+              <img class="table-thumb" src="assets/images/product2.png" alt="Product 1">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="table-info">
+              <span class="table-product-name">Ceramic flower vase with a crackle fi...</span>
+              <span class="table-variations">Color: <strong>Sesafom</strong> · Finish: <strong>Gloss</strong></span>
+            </div>
+          </div>
+          <div class="table-row">
+            <div class="table-thumb-wrap">
+              <img class="table-thumb" src="assets/images/product1.png" alt="Product 2">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="table-info">
+              <span class="table-product-name">Ceramic flower vase with a crackle fi...</span>
+              <span class="table-variations">Color: <strong>Sesafom</strong> · Finish: <strong>Gloss</strong></span>
+            </div>
+          </div>
+          <div class="table-row">
+            <div class="table-thumb-wrap">
+              <img class="table-thumb" src="assets/images/product3.png" alt="Product 3">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="table-info">
+              <span class="table-product-name">Ceramic flower vase with a crackle fi...</span>
+              <span class="table-variations">Color: <strong>Sesafom</strong> · Finish: <strong>Gloss</strong></span>
+            </div>
+          </div>
+          <span class="item-count">3 items</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-indicator"><div class="home-indicator__bar"></div></div>
+  </div>
+</div>
+
+<!-- ============================================
+     LAYOUT C — Stacked Mini-Cards with Pills
+     ============================================ -->
+<div class="frame-wrapper">
+  <span class="frame-label">C — Mini-Cards with Pills</span>
+  <div class="device-frame">
+    <div class="status-bar">
+      <div class="status-bar__time"><span>9:41</span></div>
+      <div class="status-bar__levels">
+        <svg class="cellular" viewBox="0 0 19.2 12.2264" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.2 1.14623C19.2 0.513183 18.7224 0 18.1333 0H17.0667C16.4776 0 16 0.513183 16 1.14623V11.0802C16 11.7132 16.4776 12.2264 17.0667 12.2264H18.1333C18.7224 12.2264 19.2 11.7132 19.2 11.0802V1.14623ZM11.7659 2.44528H12.8326C13.4217 2.44528 13.8992 2.97078 13.8992 3.61902V11.0527C13.8992 11.7009 13.4217 12.2264 12.8326 12.2264H11.7659C11.1768 12.2264 10.6992 11.7009 10.6992 11.0527V3.61902C10.6992 2.97078 11.1768 2.44528 11.7659 2.44528ZM7.43411 5.09433H6.36745C5.77834 5.09433 5.30078 5.62652 5.30078 6.28301V11.0377C5.30078 11.6942 5.77834 12.2264 6.36745 12.2264H7.43411C8.02322 12.2264 8.50078 11.6942 8.50078 11.0377V6.28301C8.50078 5.62652 8.02322 5.09433 7.43411 5.09433ZM2.13333 7.53962H1.06667C0.477563 7.53962 0 8.06421 0 8.71132V11.0547C0 11.7018 0.477563 12.2264 1.06667 12.2264H2.13333C2.72244 12.2264 3.2 11.7018 3.2 11.0547V8.71132C3.2 8.06421 2.72244 7.53962 2.13333 7.53962Z" fill="#312B36"/></svg>
+        <svg class="wifi" viewBox="0 0 17.1417 12.3283" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.5713 2.46628C11.0584 2.46639 13.4504 3.38847 15.2529 5.04195C15.3887 5.1696 15.6056 5.16799 15.7393 5.03834L17.0368 3.77487C17.1045 3.70911 17.1422 3.62004 17.1417 3.52735C17.1411 3.43467 17.1023 3.34603 17.0338 3.28104C12.3028 -1.09368 4.83907 -1.09368 0.108056 3.28104C0.039524 3.34598 0.000639766 3.4346 7.82398e-06 3.52728C-0.000624118 3.61996 0.0370483 3.70906 0.104689 3.77487L1.40255 5.03834C1.53615 5.16819 1.75327 5.1698 1.88893 5.04195C3.69167 3.38836 6.08395 2.46628 8.5713 2.46628ZM8.56795 6.68656C9.92527 6.68647 11.2341 7.19821 12.2403 8.12234C12.3763 8.2535 12.5907 8.25065 12.7234 8.11593L14.0106 6.79663C14.0784 6.72742 14.1161 6.63355 14.1151 6.53599C14.1141 6.43844 14.0746 6.34536 14.0054 6.27757C10.9416 3.38672 6.19688 3.38672 3.13305 6.27757C3.06384 6.34536 3.02435 6.43849 3.02345 6.53607C3.02254 6.63365 3.06028 6.72752 3.12822 6.79663L4.41513 8.11593C4.54778 8.25065 4.76215 8.2535 4.89823 8.12234C5.90368 7.19882 7.21152 6.68713 8.56795 6.68656ZM11.0924 9.48011C11.0943 9.58546 11.0572 9.68703 10.9899 9.76084L8.81327 12.2156C8.74946 12.2877 8.66247 12.3283 8.5717 12.3283C8.48093 12.3283 8.39394 12.2877 8.33013 12.2156L6.1531 9.76084C6.08585 9.68697 6.04886 9.58537 6.05085 9.48002C6.05284 9.37467 6.09365 9.27491 6.16364 9.20429C7.55374 7.8904 9.58966 7.8904 10.9798 9.20429C11.0497 9.27497 11.0904 9.37476 11.0924 9.48011Z" fill="#312B36"/></svg>
+        <svg class="battery" viewBox="0 0 27.328 13" fill="none"><rect opacity="0.35" x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="#312B36" stroke="#312B36"/><path opacity="0.4" d="M26 4.5V8.57547C26.8047 8.2303 27.328 7.42734 27.328 6.53774C27.328 5.64813 26.8047 4.84517 26 4.5" fill="#312B36"/><rect x="2" y="2" width="21" height="9" rx="2.5" fill="#312B36"/></svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card layout-c">
+        <div class="card-header">
+          <div class="card-header__info">
+            <span class="card-title">Ship today</span>
+            <span class="card-subtitle">Wes Haines | Brooklyn, NY</span>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn icon-btn--lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V4C19 2.89543 18.1046 2 17 2ZM15 18H9C8.44772 18 8 17.5523 8 17C8 16.4477 8.44772 16 9 16H15C15.5523 16 16 16.4477 16 17C16 17.5523 15.5523 18 15 18ZM15 14H9C8.44772 14 8 13.5523 8 13C8 12.4477 8.44772 12 9 12H15C15.5523 12 16 12.4477 16 13C16 13.5523 15.5523 14 15 14ZM15 10H9C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8H15C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z" fill="#312B36"/></svg>
+            </button>
+            <button class="icon-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.75" fill="#312B36"/><circle cx="12" cy="12" r="1.75" fill="#312B36"/><circle cx="18" cy="12" r="1.75" fill="#312B36"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal"><span class="signal__text">Special notes</span></div>
+          <div class="signal"><span class="signal__text">Marked as gift</span></div>
+        </div>
+
+        <div class="card-body">
+          <div class="mini-card">
+            <div class="mini-card__img-wrap">
+              <img class="mini-card__img" src="assets/images/product2.png" alt="Product 1">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="mini-card__body">
+              <span class="mini-card__name">Ceramic flower vase with a crackle fi...</span>
+              <div class="pill-row">
+                <span class="pill">Color: <strong>Sesafom</strong></span>
+                <span class="pill">Finish: <strong>Gloss</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card__img-wrap">
+              <img class="mini-card__img" src="assets/images/product1.png" alt="Product 2">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="mini-card__body">
+              <span class="mini-card__name">Ceramic flower vase with a crackle fi...</span>
+              <div class="pill-row">
+                <span class="pill">Color: <strong>Sesafom</strong></span>
+                <span class="pill">Finish: <strong>Gloss</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card__img-wrap">
+              <img class="mini-card__img" src="assets/images/product3.png" alt="Product 3">
+              <div class="qty-badge"><div class="qty-badge-inner"><span class="qty-badge-text">1</span></div></div>
+            </div>
+            <div class="mini-card__body">
+              <span class="mini-card__name">Ceramic flower vase with a crackle fi...</span>
+              <div class="pill-row">
+                <span class="pill">Color: <strong>Sesafom</strong></span>
+                <span class="pill">Finish: <strong>Gloss</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-indicator"><div class="home-indicator__bar"></div></div>
+  </div>
+</div>
+
+</body>
+</html>

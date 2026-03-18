@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Orders Hub</title>
+<style>
+  @font-face {
+    font-family: 'SF Pro';
+    src: local('SF Pro Display'), local('.SF NS Display'), local('SF Pro Text'), local('.SF NS Text');
+    font-weight: 590;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :root {
+    --elevation-0: #FAF8F5;
+    --elevation-1: #FFFFFF;
+    --text-primary: #312B36;
+    --text-secondary: #665E5C;
+    --icon-tertiary-bg: rgba(51, 20, 0, 0.05);
+    --border-radius-card: 8px;
+    --page-margins: 16px;
+    --surface-contrast-strong: #312B36;
+    --signal-urgency-bg: #F4CECE;
+    --signal-urgency-text: #A6180C;
+    --signal-neutral-bg: #F0ECE8;
+    --signal-neutral-text: #312B36;
+  }
+
+  body {
+    font-family: 'ABC Diatype', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: #e8e4e0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+
+  .device-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--elevation-0);
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 390px;
+    height: 62px;
+    background: var(--elevation-0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 21px 24px 19px;
+    gap: 154px;
+    z-index: 10;
+  }
+
+  .status-bar__time {
+    flex: 1 0 0;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 1.5px;
+  }
+
+  .status-bar__time span {
+    font-family: 'SF Pro', 'SF Pro Display', -apple-system, system-ui, sans-serif;
+    font-weight: 590;
+    font-size: 17px;
+    line-height: 22px;
+    color: var(--text-primary);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .status-bar__levels {
+    flex: 1 0 0;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding-right: 1px;
+    padding-top: 1px;
+  }
+
+  .status-bar__levels svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .status-bar__levels .cellular { width: 19.2px; height: 12.226px; }
+  .status-bar__levels .wifi { width: 17.142px; height: 12.328px; }
+  .status-bar__levels .battery { width: 27.328px; height: 13px; }
+
+  /* Toolbar */
+  .toolbar {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    width: 390px;
+    height: 48px;
+    background: var(--elevation-0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--page-margins);
+    z-index: 10;
+  }
+
+  .toolbar__left {
+    flex: 1 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+  }
+
+  .toolbar__title {
+    flex: 1 0 0;
+    font-family: 'ABC Otto', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: 29px;
+    line-height: 30.5px;
+    letter-spacing: -1.45px;
+    color: var(--text-primary);
+    font-feature-settings: 'lnum', 'pnum';
+  }
+
+  .toolbar__right {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .toolbar__icon-btn {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .toolbar__icon-btn-inner {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .toolbar__icon-btn-inner svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Top inner nav container */
+  .top-nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 390px;
+    height: 110px;
+    background: var(--elevation-0);
+    z-index: 10;
+  }
+
+  /* Filters row */
+  .filters {
+    position: absolute;
+    top: 110px;
+    left: 0;
+    width: 390px;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+    background: var(--elevation-0);
+  }
+
+  .filters__chips {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0 8px 16px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 100px;
+    outline: 1px solid rgba(49, 43, 54, 0.18);
+    outline-offset: -1px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .chip--icon-only {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .chip svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .chip__text {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18.2px;
+    letter-spacing: -0.13px;
+    color: var(--text-primary);
+  }
+
+  .chip__chevron {
+    width: 10px;
+    height: 10px;
+    margin-left: 2px;
+  }
+
+  .filters__sorting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    width: 100%;
+  }
+
+  .sorting-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 12px 0;
+  }
+
+  .sorting-btn__icon {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sorting-btn__text {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+  }
+
+  .detailed-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 149.5px;
+  }
+
+  .detailed-label {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .detailed-row svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Main content area */
+  .content {
+    position: absolute;
+    top: 210px;
+    left: 0;
+    width: 390px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    bottom: 97px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 16px;
+  }
+
+  .content::-webkit-scrollbar { display: none; }
+
+  /* Order card */
+  .order-card {
+    margin: 0 16px;
+    background: var(--elevation-1);
+    border-radius: var(--border-radius-card);
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  /* Order header */
+  .order-header {
+    display: flex;
+    flex-direction: column;
+    padding: 0 12px;
+  }
+
+  .order-header__top {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .order-header__info {
+    flex: 1 0 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .order-header__title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .order-header__title-block--no-gap {
+    gap: 0;
+  }
+
+  .order-title {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 20.8px;
+    letter-spacing: -0.16px;
+    color: var(--text-primary);
+  }
+
+  .order-subtitle {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-primary);
+  }
+
+  .order-more-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .order-more-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Signal badges */
+  .signal {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .signal__text {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 18.2px;
+    letter-spacing: -0.12px;
+  }
+
+  .signal--urgency {
+    background: var(--signal-urgency-bg);
+  }
+
+  .signal--urgency .signal__text {
+    color: var(--signal-urgency-text);
+  }
+
+  .signal--neutral {
+    background: var(--signal-neutral-bg);
+  }
+
+  .signal--neutral .signal__text {
+    color: var(--signal-neutral-text);
+  }
+
+  .signals-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Order header second variant with buttons row */
+  .order-header-v2 {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 12px 12px;
+  }
+
+  .order-header-v2__top {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .order-header-v2__info-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .order-header-v2__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 0 0;
+    color: var(--text-primary);
+    width: 230px;
+  }
+
+  .order-header-v2__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Product line item */
+  .line-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 74px;
+    padding: 0 12px;
+  }
+
+  .line-item__image-wrap {
+    width: 74px;
+    height: 74px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .line-item__image {
+    width: 74px;
+    height: 74px;
+    border-radius: 6px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .line-item__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--elevation-1);
+    border: 2px solid var(--elevation-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line-item__badge-inner {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--signal-neutral-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line-item__badge-text {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--text-primary);
+  }
+
+  .line-item__details {
+    display: flex;
+    flex-direction: column;
+    width: 233px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    letter-spacing: -0.14px;
+    font-weight: 400;
+  }
+
+  .line-item__product-name {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  .line-item__attr {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 18.2px;
+    letter-spacing: -0.14px;
+    color: var(--text-secondary);
+  }
+
+  .line-item__attr-label {
+    font-weight: 400;
+  }
+
+  .line-item__attr-value {
+    font-weight: 700;
+  }
+
+  .line-items-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Order 1 specific: signal above subtitle */
+  .order-header--with-signal .order-header__title-block {
+    gap: 4px;
+  }
+
+  .order-header--with-signal .signal {
+    align-self: flex-start;
+  }
+
+  /* Bottom tab bar */
+  .tab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 390px;
+    background: var(--elevation-0);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    padding: 12px 0;
+    z-index: 10;
+  }
+
+  .tab-bar__icons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 358px;
+    position: relative;
+  }
+
+  .tab-bar__item {
+    flex: 1 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .tab-bar__item--inactive {
+    opacity: 0.6;
+  }
+
+  .tab-bar__item-inner {
+    width: 48px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+  }
+
+  .tab-bar__item-inner svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .tab-bar__active-bg {
+    position: absolute;
+    width: 71px;
+    height: 48px;
+    background: var(--icon-tertiary-bg);
+    border-radius: 8px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+  }
+
+  .tab-bar__item--active {
+    position: relative;
+  }
+
+  .tab-bar__item--active .tab-bar__active-bg {
+    display: block;
+  }
+
+  .tab-bar__dot {
+    position: absolute;
+    top: 6px;
+    right: 50%;
+    transform: translateX(18px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #D6453D;
+  }
+
+  .tab-bar__counter {
+    position: absolute;
+    top: 4px;
+    right: 50%;
+    transform: translateX(22px);
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    background: #D6453D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .tab-bar__counter-text {
+    font-family: 'ABC Diatype', -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    line-height: 12px;
+    color: white;
+  }
+
+  .tab-bar__home-indicator {
+    width: 134px;
+    height: 5px;
+    border-radius: 100px;
+    background: var(--surface-contrast-strong);
+  }
+
+  /* Buyernote icon in header */
+  .buyernote-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .buyernote-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Chip icon for filter */
+  .chip-icon {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Sorting icon */
+  .sort-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Search icon button in toolbar */
+  .search-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: var(--icon-tertiary-bg);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .search-btn svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* 3-dot more icon */
+  .dots-icon {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .dots-icon span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--text-primary);
+  }
+</style>
+</head>
+<body>
+
+<div class="device-frame">
+
+  <!-- Top Nav (Status Bar + Toolbar) -->
+  <div class="top-nav">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-bar__time">
+        <span>9:41</span>
+      </div>
+      <div class="status-bar__levels">
+        <svg class="cellular" viewBox="0 0 19.2 12.2264" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M19.2 1.14623C19.2 0.513183 18.7224 0 18.1333 0H17.0667C16.4776 0 16 0.513183 16 1.14623V11.0802C16 11.7132 16.4776 12.2264 17.0667 12.2264H18.1333C18.7224 12.2264 19.2 11.7132 19.2 11.0802V1.14623ZM11.7659 2.44528H12.8326C13.4217 2.44528 13.8992 2.97078 13.8992 3.61902V11.0527C13.8992 11.7009 13.4217 12.2264 12.8326 12.2264H11.7659C11.1768 12.2264 10.6992 11.7009 10.6992 11.0527V3.61902C10.6992 2.97078 11.1768 2.44528 11.7659 2.44528ZM7.43411 5.09433H6.36745C5.77834 5.09433 5.30078 5.62652 5.30078 6.28301V11.0377C5.30078 11.6942 5.77834 12.2264 6.36745 12.2264H7.43411C8.02322 12.2264 8.50078 11.6942 8.50078 11.0377V6.28301C8.50078 5.62652 8.02322 5.09433 7.43411 5.09433ZM2.13333 7.53962H1.06667C0.477563 7.53962 0 8.06421 0 8.71132V11.0547C0 11.7018 0.477563 12.2264 1.06667 12.2264H2.13333C2.72244 12.2264 3.2 11.7018 3.2 11.0547V8.71132C3.2 8.06421 2.72244 7.53962 2.13333 7.53962Z" fill="#312B36"/>
+        </svg>
+        <svg class="wifi" viewBox="0 0 17.1417 12.3283" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M8.5713 2.46628C11.0584 2.46639 13.4504 3.38847 15.2529 5.04195C15.3887 5.1696 15.6056 5.16799 15.7393 5.03834L17.0368 3.77487C17.1045 3.70911 17.1422 3.62004 17.1417 3.52735C17.1411 3.43467 17.1023 3.34603 17.0338 3.28104C12.3028 -1.09368 4.83907 -1.09368 0.108056 3.28104C0.039524 3.34598 0.000639766 3.4346 7.82398e-06 3.52728C-0.000624118 3.61996 0.0370483 3.70906 0.104689 3.77487L1.40255 5.03834C1.53615 5.16819 1.75327 5.1698 1.88893 5.04195C3.69167 3.38836 6.08395 2.46628 8.5713 2.46628ZM8.56795 6.68656C9.92527 6.68647 11.2341 7.19821 12.2403 8.12234C12.3763 8.2535 12.5907 8.25065 12.7234 8.11593L14.0106 6.79663C14.0784 6.72742 14.1161 6.63355 14.1151 6.53599C14.1141 6.43844 14.0746 6.34536 14.0054 6.27757C10.9416 3.38672 6.19688 3.38672 3.13305 6.27757C3.06384 6.34536 3.02435 6.43849 3.02345 6.53607C3.02254 6.63365 3.06028 6.72752 3.12822 6.79663L4.41513 8.11593C4.54778 8.25065 4.76215 8.2535 4.89823 8.12234C5.90368 7.19882 7.21152 6.68713 8.56795 6.68656ZM11.0924 9.48011C11.0943 9.58546 11.0572 9.68703 10.9899 9.76084L8.81327 12.2156C8.74946 12.2877 8.66247 12.3283 8.5717 12.3283C8.48093 12.3283 8.39394 12.2877 8.33013 12.2156L6.1531 9.76084C6.08585 9.68697 6.04886 9.58537 6.05085 9.48002C6.05284 9.37467 6.09365 9.27491 6.16364 9.20429C7.55374 7.8904 9.58966 7.8904 10.9798 9.20429C11.0497 9.27497 11.0904 9.37476 11.0924 9.48011Z" fill="#312B36"/>
+        </svg>
+        <svg class="battery" viewBox="0 0 27.328 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect opacity="0.35" x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="#312B36" stroke="#312B36"/>
+          <path opacity="0.4" d="M26 4.5V8.57547C26.8047 8.2303 27.328 7.42734 27.328 6.53774C27.328 5.64813 26.8047 4.84517 26 4.5" fill="#312B36"/>
+          <rect x="2" y="2" width="21" height="9" rx="2.5" fill="#312B36"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar__left">
+        <h1 class="toolbar__title">Orders</h1>
+      </div>
+      <div class="toolbar__right">
+        <div class="toolbar__icon-btn">
+          <div class="toolbar__icon-btn-inner">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 15C4.27614 15 4.5 15.2239 4.5 15.5V17.5H6.5C6.77614 17.5 7 17.7239 7 18V19.5C7 19.7761 6.77614 20 6.5 20H3C2.44772 20 2 19.5523 2 19V15.5C2 15.2239 2.22386 15 2.5 15H4ZM21.5 15C21.7761 15 22 15.2239 22 15.5V19C22 19.5523 21.5523 20 21 20H17.5C17.2239 20 17 19.7761 17 19.5V18C17 17.7239 17.2239 17.5 17.5 17.5H19.5V15.5C19.5 15.2239 19.7239 15 20 15H21.5ZM8.5 8C8.77614 8 9 8.22386 9 8.5V15.5C9 15.7761 8.77614 16 8.5 16H6.5C6.22386 16 6 15.7761 6 15.5V8.5C6 8.22386 6.22386 8 6.5 8H8.5ZM11.5 8C11.7761 8 12 8.22386 12 8.5V15.5C12 15.7761 11.7761 16 11.5 16H10.5C10.2239 16 10 15.7761 10 15.5V8.5C10 8.22386 10.2239 8 10.5 8H11.5ZM13.5 8C13.7761 8 14 8.22386 14 8.5V15.5C14 15.7761 13.7761 16 13.5 16C13.2239 16 13 15.7761 13 15.5V8.5C13 8.22386 13.2239 8 13.5 8ZM17.5 8C17.7761 8 18 8.22386 18 8.5V15.5C18 15.7761 17.7761 16 17.5 16H15.5C15.2239 16 15 15.7761 15 15.5V8.5C15 8.22386 15.2239 8 15.5 8H17.5ZM6.5 4C6.77614 4 7 4.22386 7 4.5V6C7 6.27614 6.77614 6.5 6.5 6.5H4.5V8.5C4.5 8.77614 4.27614 9 4 9H2.5C2.22386 9 2 8.77614 2 8.5V5C2 4.44772 2.44772 4 3 4H6.5ZM21 4C21.5523 4 22 4.44772 22 5V8.5C22 8.77614 21.7761 9 21.5 9H20C19.7239 9 19.5 8.77614 19.5 8.5V6.5H17.5C17.2239 6.5 17 6.27614 17 6V4.5C17 4.22386 17.2239 4 17.5 4H21Z" fill="#312B36"/>
+            </svg>
+          </div>
+        </div>
+        <div class="toolbar__icon-btn">
+          <div class="toolbar__icon-btn-inner">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3C5.91 3 3 5.91 3 9.5C3 13.09 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14ZM9.5 14C7.01 14 5 11.99 5 9.5C5 7.01 7.01 5 9.5 5C11.99 5 14 7.01 14 9.5C14 11.99 11.99 14 9.5 14Z" fill="#312B36"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters section -->
+  <div class="filters">
+    <div class="filters__chips">
+      <!-- Filter icon chip (horizontal sliders/adjustment icon) -->
+      <div class="chip chip--icon-only">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="4" y1="6" x2="20" y2="6" stroke="#312B36" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="4" y1="12" x2="20" y2="12" stroke="#312B36" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="4" y1="18" x2="20" y2="18" stroke="#312B36" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="8" cy="6" r="2.5" fill="#312B36"/>
+          <circle cx="16" cy="12" r="2.5" fill="#312B36"/>
+          <circle cx="10" cy="18" r="2.5" fill="#312B36"/>
+        </svg>
+      </div>
+      <!-- Status chip -->
+      <div class="chip">
+        <span class="chip__text">Status: New</span>
+        <svg class="chip__chevron" width="10" height="10" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6L8 10L12 6" stroke="#312B36" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="filters__sorting-row">
+      <button class="sorting-btn">
+        <span class="sort-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 4V20M7 20L3 16M7 20L11 16M17 20V4M17 4L13 8M17 4L21 8" stroke="#312B36" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="sorting-btn__text">Sorting: Ship by date</span>
+      </button>
+      <div class="detailed-row">
+        <span class="detailed-label">Detailed</span>
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M7.99955 0.666595C8.5082 0.666595 9.00457 0.719528 9.48394 0.818732C9.79093 0.88226 9.97995 1.17371 10.0438 1.48063C10.1556 2.0183 10.4865 2.50767 10.9996 2.80396C11.5124 3.10007 12.1013 3.14187 12.6226 2.9701C12.92 2.87212 13.2664 2.89016 13.4748 3.12387C14.1331 3.86217 14.6445 4.73399 14.9624 5.69427C15.0609 5.99173 14.9028 6.30088 14.6689 6.50934C14.2584 6.87506 13.9996 7.40681 13.9996 7.99993C13.9996 8.59299 14.2585 9.12439 14.669 9.48997C14.9029 9.69833 15.061 10.0074 14.9625 10.3048C14.6446 11.2652 14.1331 12.137 13.4747 12.8754C13.2664 13.1091 12.92 13.1271 12.6226 13.0293C12.1012 12.8578 11.5123 12.8998 10.9996 13.1959C10.4866 13.4921 10.1558 13.9813 10.0439 14.5188C9.98006 14.8256 9.79106 15.1169 9.48422 15.1805C9.00476 15.28 8.50835 15.3333 7.99955 15.3333C7.49081 15.3332 6.99448 15.2803 6.51509 15.1811C6.20814 15.1176 6.01914 14.8262 5.95542 14.5193C5.8438 13.9816 5.5133 13.4922 5.00021 13.1959C4.48733 12.8998 3.89816 12.8576 3.37666 13.0292C3.07918 13.127 2.7327 13.109 2.52431 12.8752C1.86618 12.1369 1.35504 11.2651 1.03721 10.3048C0.938777 10.0074 1.09682 9.69833 1.33069 9.48991C1.74093 9.12432 1.99955 8.59294 1.99955 7.99993C1.99954 7.40687 1.74103 6.87513 1.3308 6.50939C1.09692 6.30088 0.938819 5.99175 1.03729 5.6943C1.35516 4.73415 1.86618 3.8623 2.52424 3.12403C2.73265 2.89023 3.07918 2.87223 3.37666 2.97024C3.89792 3.14197 4.48665 3.1 4.99955 2.80396C5.5129 2.50758 5.84383 2.01806 5.95551 1.48018C6.01926 1.17315 6.20828 0.881566 6.51537 0.818144C6.99468 0.719157 7.49097 0.666612 7.99955 0.666595ZM7.99955 5.33326C6.52693 5.3334 5.33291 6.52727 5.33289 7.99993C5.33289 9.4726 6.52691 10.6665 7.99955 10.6666C9.47231 10.6666 10.6662 9.47269 10.6662 7.99993C10.6662 6.52719 9.4723 5.33326 7.99955 5.33326Z" fill="#312B36"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scrollable content area -->
+  <div class="content">
+
+    <!-- Order Card 1 - Sara Johnson with overdue signal -->
+    <div class="order-card">
+      <div class="order-header order-header--with-signal">
+        <div class="order-header__top">
+          <div class="order-header__info">
+            <div class="order-header__title-block">
+              <div class="signal signal--urgency">
+                <span class="signal__text">5 days overdue</span>
+              </div>
+              <span class="order-subtitle">Sara Johnson | Austin, TX</span>
+            </div>
+          </div>
+          <button class="order-more-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="6" cy="12" r="1.75" fill="#312B36"/>
+              <circle cx="12" cy="12" r="1.75" fill="#312B36"/>
+              <circle cx="18" cy="12" r="1.75" fill="#312B36"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div>
+        <div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product1.png" alt="Ceramic flower vase">
+            <div class="line-item__badge">
+              <div class="line-item__badge-inner">
+                <span class="line-item__badge-text">1</span>
+              </div>
+            </div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Sesafom</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Card 2 - Wes Haines, Ship today, with signals -->
+    <div class="order-card">
+      <div class="order-header-v2">
+        <div class="order-header-v2__top">
+          <div class="order-header-v2__info-row">
+            <div class="order-header-v2__info">
+              <span class="order-title">Ship today</span>
+              <span class="order-subtitle">Wes Haines | Brooklyn, NY</span>
+            </div>
+            <div class="order-header-v2__actions">
+              <button class="buyernote-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M17 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V4C19 2.89543 18.1046 2 17 2ZM15 18H9C8.44772 18 8 17.5523 8 17C8 16.4477 8.44772 16 9 16H15C15.5523 16 16 16.4477 16 17C16 17.5523 15.5523 18 15 18ZM15 14H9C8.44772 14 8 13.5523 8 13C8 12.4477 8.44772 12 9 12H15C15.5523 12 16 12.4477 16 13C16 13.5523 15.5523 14 15 14ZM15 10H9C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8H15C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z" fill="#312B36"/>
+                </svg>
+              </button>
+              <button class="order-more-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <circle cx="6" cy="12" r="1.75" fill="#312B36"/>
+                  <circle cx="12" cy="12" r="1.75" fill="#312B36"/>
+                  <circle cx="18" cy="12" r="1.75" fill="#312B36"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="signals-row">
+          <div class="signal signal--neutral">
+            <span class="signal__text">Special notes</span>
+          </div>
+          <div class="signal signal--neutral">
+            <span class="signal__text">Marked as gift</span>
+          </div>
+        </div>
+      </div>
+      <div class="line-items-group">
+        <div>
+          <div class="line-item">
+            <div class="line-item__image-wrap">
+              <img class="line-item__image" src="assets/images/product2.png" alt="Ceramic flower vase">
+              <div class="line-item__badge">
+                <div class="line-item__badge-inner">
+                  <span class="line-item__badge-text">1</span>
+                </div>
+              </div>
+            </div>
+            <div class="line-item__details">
+              <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
+              <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Sesafom</span></span>
+              <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="line-item">
+            <div class="line-item__image-wrap">
+              <img class="line-item__image" src="assets/images/product1.png" alt="Ceramic flower vase">
+              <div class="line-item__badge">
+                <div class="line-item__badge-inner">
+                  <span class="line-item__badge-text">1</span>
+                </div>
+              </div>
+            </div>
+            <div class="line-item__details">
+              <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
+              <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Sesafom</span></span>
+              <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="line-item">
+            <div class="line-item__image-wrap">
+              <img class="line-item__image" src="assets/images/product3.png" alt="Ceramic flower vase">
+              <div class="line-item__badge">
+                <div class="line-item__badge-inner">
+                  <span class="line-item__badge-text">1</span>
+                </div>
+              </div>
+            </div>
+            <div class="line-item__details">
+              <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
+              <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Sesafom</span></span>
+              <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Gloss</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Card 3 - Sara Johnson, Ship today, single item -->
+    <div class="order-card">
+      <div class="order-header">
+        <div class="order-header__top" style="padding-bottom: 8px;">
+          <div class="order-header__info">
+            <div class="order-header__title-block order-header__title-block--no-gap">
+              <span class="order-title">Ship today</span>
+              <span class="order-subtitle">Sara Johnson | Austin, TX</span>
+            </div>
+          </div>
+          <button class="order-more-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="6" cy="12" r="1.75" fill="#312B36"/>
+              <circle cx="12" cy="12" r="1.75" fill="#312B36"/>
+              <circle cx="18" cy="12" r="1.75" fill="#312B36"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div>
+        <div class="line-item">
+          <div class="line-item__image-wrap">
+            <img class="line-item__image" src="assets/images/product4.png" alt="Handmade Soap">
+            <div class="line-item__badge">
+              <div class="line-item__badge-inner">
+                <span class="line-item__badge-text">1</span>
+              </div>
+            </div>
+          </div>
+          <div class="line-item__details">
+            <span class="line-item__product-name">Handmade Soap, essential oil, Gift for mon</span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Scent: </span><span class="line-item__attr-value">Lavender</span></span>
+            <span class="line-item__attr"><span class="line-item__attr-label">Shape: </span><span class="line-item__attr-value">Round</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab-bar__icons">
+      <!-- Home -->
+      <div class="tab-bar__item tab-bar__item--inactive">
+        <div class="tab-bar__item-inner">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11.9999 2C12.3276 2 12.65 2.08548 12.9345 2.24805L14.7838 3.30488C16.7572 4.43269 18.8279 5.38115 20.9709 6.13887L21.8652 6.45508C22.5586 6.78792 22.9999 7.48961 22.9999 8.25879V11C22.9999 11.5523 22.5522 12 21.9999 12H20.9999V20.5C20.9999 20.7761 20.7761 21 20.4999 21H15.4999C15.2238 21 14.9999 20.7761 14.9999 20.5V16C14.9999 14.3431 13.6568 13 11.9999 13C10.3431 13 8.99994 14.3432 8.99994 16V20.5C8.99994 20.7761 8.77608 21 8.49994 21H3.49994C3.2238 21 2.99994 20.7761 2.99994 20.5V12H1.99994C1.44768 12 0.999939 11.5523 0.999939 11V8.25879C0.999939 7.48961 1.44127 6.78792 2.1347 6.45508L3.03057 6.13831C5.1725 5.38096 7.2422 4.43305 9.21479 3.30597L11.0663 2.24805C11.3507 2.08563 11.6724 2.00001 11.9999 2Z" fill="#312B36"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Messages -->
+      <div class="tab-bar__item tab-bar__item--inactive">
+        <div class="tab-bar__dot"></div>
+        <div class="tab-bar__item-inner">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M20.0003 3C20.5524 3.00015 21.0003 3.44781 21.0003 4V19C21.0003 19.5522 20.5524 19.9999 20.0003 20H8.50027L4.19363 22.8711C4.06763 22.9551 3.91927 23 3.76785 23C3.34407 23 3.00027 22.6562 3.00027 22.2324V4C3.00027 3.44772 3.44798 3 4.00027 3H20.0003ZM8.00027 10.25C7.30991 10.25 6.75027 10.8096 6.75027 11.5C6.75027 12.1904 7.30991 12.75 8.00027 12.75C8.6904 12.7497 9.25027 12.1902 9.25027 11.5C9.25027 10.8098 8.6904 10.2503 8.00027 10.25ZM12.0003 10.25C11.3099 10.25 10.7503 10.8096 10.7503 11.5C10.7503 12.1904 11.3099 12.75 12.0003 12.75C12.6904 12.7497 13.2503 12.1902 13.2503 11.5C13.2503 10.8098 12.6904 10.2503 12.0003 10.25ZM16.0003 10.25C15.3099 10.25 14.7503 10.8096 14.7503 11.5C14.7503 12.1904 15.3099 12.75 16.0003 12.75C16.6904 12.7497 17.2503 12.1902 17.2503 11.5C17.2503 10.8098 16.6904 10.2503 16.0003 10.25Z" fill="#312B36"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Orders (active) -->
+      <div class="tab-bar__item tab-bar__item--active">
+        <div class="tab-bar__active-bg"></div>
+        <div class="tab-bar__counter">
+          <span class="tab-bar__counter-text">2</span>
+        </div>
+        <div class="tab-bar__item-inner">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M15 1C16.1046 1 17 1.89543 17 3H19.5C19.7761 3 20 3.22386 20 3.5V21.5C20 21.7761 19.7761 22 19.5 22H4.5C4.22386 22 4 21.7761 4 21.5V3.5C4 3.22386 4.22386 3 4.5 3H7C7 1.89543 7.89543 1 9 1H15ZM8.5 15C8.22386 15 8 15.2239 8 15.5V16.5C8 16.7761 8.22386 17 8.5 17H13.5C13.7761 17 14 16.7761 14 16.5V15.5C14 15.2239 13.7761 15 13.5 15H8.5ZM8.5 11C8.22386 11 8 11.2239 8 11.5V12.5C8 12.7761 8.22386 13 8.5 13H15.5C15.7761 13 16 12.7761 16 12.5V11.5C16 11.2239 15.7761 11 15.5 11H8.5ZM9.5 3C9.22386 3 9 3.22386 9 3.5V5.5C9 5.77614 9.22386 6 9.5 6H14.5C14.7761 6 15 5.77614 15 5.5V3.5C15 3.22386 14.7761 3 14.5 3H9.5Z" fill="#312B36"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Listings -->
+      <div class="tab-bar__item tab-bar__item--inactive">
+        <div class="tab-bar__item-inner">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20.1996 11.6289C20.4662 11.5577 20.7405 11.7168 20.8119 11.9834L22.8822 19.71C22.9537 19.9766 22.7953 20.2507 22.5287 20.3223L14.8012 22.3936C14.5346 22.4649 14.2605 22.3065 14.1889 22.04L12.1186 14.3125C12.0471 14.0458 12.2053 13.7717 12.4721 13.7002L20.1996 11.6289Z" fill="#312B36"/>
+            <path d="M7.77286 8.85059C8.04506 8.57871 8.50921 8.70351 8.6088 9.0752L11.2992 19.1133C11.3987 19.4849 11.0585 19.8249 10.6869 19.7256L0.64884 17.0361C0.277055 16.9365 0.152065 16.4714 0.424231 16.1992L7.77286 8.85059Z" fill="#312B36"/>
+            <path d="M14.0004 1C16.7617 1.00015 19.0004 3.23867 19.0004 6C19.0004 8.76133 16.7617 10.9999 14.0004 11C11.239 11 9.0004 8.76142 9.0004 6C9.0004 3.23858 11.239 1 14.0004 1Z" fill="#312B36"/>
+          </svg>
+        </div>
+      </div>
+      <!-- More -->
+      <div class="tab-bar__item tab-bar__item--inactive">
+        <div class="tab-bar__item-inner">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21.5 17C21.7761 17 22 17.2239 22 17.5V18.5C22 18.7761 21.7761 19 21.5 19H2.5C2.22386 19 2 18.7761 2 18.5V17.5C2 17.2239 2.22386 17 2.5 17H21.5Z" fill="#312B36"/>
+            <path d="M15.5 11C15.7761 11 16 11.2239 16 11.5V12.5C16 12.7761 15.7761 13 15.5 13H2.5C2.22386 13 2 12.7761 2 12.5V11.5C2 11.2239 2.22386 11 2.5 11H15.5Z" fill="#312B36"/>
+            <path d="M21.5 5C21.7761 5 22 5.22386 22 5.5V6.5C22 6.77614 21.7761 7 21.5 7H2.5C2.22386 7 2 6.77614 2 6.5V5.5C2 5.22386 2.22386 5 2.5 5H21.5Z" fill="#312B36"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar__home-indicator"></div>
+  </div>
+
+</div>
+
+</body>
+</html>
