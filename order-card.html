@@ -648,35 +648,30 @@
     line-height: 16.8px;
     letter-spacing: -0.14px;
     color: var(--text-secondary);
+    font-weight: 400;
   }
 
-  .line-item__personalization-toggle {
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
+  .line-item__personalization-label {
     font-weight: 700;
-    color: var(--text-secondary);
+  }
+
+  .line-item__personalization-read-more {
+    font-weight: 700;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     background: none;
     border: none;
     padding: 0;
-  }
-
-  .line-item__personalization-toggle:active {
-    opacity: 0.6;
-  }
-
-  .line-item__personalization-text {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
     display: none;
-    margin-top: 2px;
-    font-weight: 400;
-    color: var(--text-secondary);
   }
 
-  .line-item__personalization-text.is-visible {
-    display: block;
+  .line-item__personalization-read-more:active {
+    opacity: 0.6;
   }
 
   .line-items-group {
@@ -1166,8 +1161,7 @@
             <span class="line-item__product-name">Ceramic flower vase with a crackle fi...</span>
             <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Teal</span></span>
             <div class="line-item__personalization-wrap">
-              <button class="line-item__personalization-toggle">See personalization</button>
-              <span class="line-item__personalization-text">Personalization: Please engrave "To Sarah, with love" on the bottom of the vase in script font</span>
+              <span class="line-item__personalization-label">Personalized: </span><span class="line-item__personalization-text">Please engrave "To Sarah, with love" on the bottom of the vase in script font</span><button class="line-item__personalization-read-more">Read more</button>
             </div>
           </div>
         </div></div>
@@ -1202,8 +1196,7 @@
           <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Oatmeal</span></span>
           <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Satin</span></span>
           <div class="line-item__personalization-wrap">
-            <button class="line-item__personalization-toggle">See personalization</button>
-            <span class="line-item__personalization-text">Personalization: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute.</span>
+            <span class="line-item__personalization-label">Personalized: </span><span class="line-item__personalization-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute.</span><button class="line-item__personalization-read-more">Read more</button>
           </div>
         </div>
       </div></div>
@@ -1306,8 +1299,7 @@
             <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Charcoal</span></span>
             <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Matte</span></span>
             <div class="line-item__personalization-wrap">
-              <button class="line-item__personalization-toggle">See personalization</button>
-              <span class="line-item__personalization-text">Personalization: Initials "J.O." on handle</span>
+              <span class="line-item__personalization-label">Personalized: </span><span class="line-item__personalization-text">Initials "J.O." on handle</span><button class="line-item__personalization-read-more">Read more</button>
             </div>
           </div>
         </div></div>
@@ -1391,8 +1383,7 @@
             <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Ivory</span></span>
             <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Satin</span></span>
             <div class="line-item__personalization-wrap">
-              <button class="line-item__personalization-toggle">See personalization</button>
-              <span class="line-item__personalization-text">Personalization: Engrave "Home Sweet Home" on the base</span>
+              <span class="line-item__personalization-label">Personalized: </span><span class="line-item__personalization-text">Engrave "Home Sweet Home" on the base</span><button class="line-item__personalization-read-more">Read more</button>
             </div>
           </div>
         </div></div>
@@ -1453,8 +1444,7 @@
           <span class="line-item__attr"><span class="line-item__attr-label">Color: </span><span class="line-item__attr-value">Ash</span></span>
           <span class="line-item__attr"><span class="line-item__attr-label">Finish: </span><span class="line-item__attr-value">Natural</span></span>
           <div class="line-item__personalization-wrap">
-            <button class="line-item__personalization-toggle">See personalization</button>
-            <span class="line-item__personalization-text">Personalization: Est. 2024 — please stamp on the bottom in a sans-serif typeface, centered, about 1cm tall. If possible use a darker clay color for contrast against the ash glaze.</span>
+            <span class="line-item__personalization-label">Personalized: </span><span class="line-item__personalization-text">Est. 2024 — please stamp on the bottom in a sans-serif typeface, centered, about 1cm tall. If possible use a darker clay color for contrast against the ash glaze.</span><button class="line-item__personalization-read-more">Read more</button>
           </div>
         </div>
       </div></div>
@@ -1652,18 +1642,54 @@
     }
   });
 
-  document.querySelectorAll('.line-item__personalization-wrap').forEach(function(wrap) {
-    var toggle = wrap.querySelector('.line-item__personalization-toggle');
-    var text = wrap.querySelector('.line-item__personalization-text');
+  var MAX_LINES = 2;
 
-    toggle.addEventListener('click', function(e) {
+  document.querySelectorAll('.line-item__personalization-wrap').forEach(function(wrap) {
+    var textSpan = wrap.querySelector('.line-item__personalization-text');
+    var btn = wrap.querySelector('.line-item__personalization-read-more');
+    var fullText = textSpan.textContent;
+    var lineHeight = parseFloat(getComputedStyle(wrap).lineHeight) || 16.8;
+    var maxHeight = lineHeight * MAX_LINES;
+    var expanded = false;
+    var needsTruncation = false;
+
+    function truncate() {
+      textSpan.textContent = fullText;
+      btn.style.display = 'none';
+
+      if (wrap.scrollHeight <= maxHeight + 1) return;
+
+      needsTruncation = true;
+      var words = fullText.split(' ');
+      var lo = 0, hi = words.length, best = 0;
+      while (lo <= hi) {
+        var mid = Math.floor((lo + hi) / 2);
+        textSpan.textContent = words.slice(0, mid).join(' ') + '... ';
+        btn.style.display = 'inline';
+        btn.textContent = 'Read more';
+        if (wrap.scrollHeight <= maxHeight + 1) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      textSpan.textContent = words.slice(0, best).join(' ') + '... ';
+      btn.style.display = 'inline';
+      btn.textContent = 'Read more';
+    }
+
+    truncate();
+
+    btn.addEventListener('click', function(e) {
       e.stopPropagation();
-      if (text.classList.contains('is-visible')) {
-        text.classList.remove('is-visible');
-        toggle.textContent = 'See personalization';
+      if (expanded) {
+        expanded = false;
+        truncate();
       } else {
-        text.classList.add('is-visible');
-        toggle.textContent = 'Hide personalization';
+        expanded = true;
+        textSpan.textContent = fullText;
+        btn.textContent = 'Show less';
       }
     });
 
